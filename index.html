@@ -562,9 +562,13 @@ p.lead{font-size:19px;line-height:1.65;color:var(--ink-soft);font-style:italic;f
     document.body.classList.remove('locked');
     musicBtn.classList.add('show');
     var bgm=$('#bgm');
-    if(bgm.getAttribute('src')){ bgm.play().then(function(){ musicBtn.classList.add('playing'); musicBtn.setAttribute('aria-pressed','true'); }).catch(function(){}); }
+    if(bgm.getAttribute('src')){ try{ if(bgm.currentTime<1.6) bgm.currentTime=1.6; }catch(e){} bgm.play().then(function(){ musicBtn.classList.add('playing'); musicBtn.setAttribute('aria-pressed','true'); }).catch(function(){}); }
   }
   $('#enterBtn').addEventListener('click',openCover);
+  /* the song file opens with ~1.6s of silence and ends with ~3.5s — skip both so the music never has dead air */
+  var bgmLoop=$('#bgm');
+  bgmLoop.addEventListener('timeupdate',function(){ if(bgmLoop.currentTime>51.4){ try{ bgmLoop.currentTime=1.6; }catch(e){} } });
+  bgmLoop.addEventListener('ended',function(){ try{ bgmLoop.currentTime=1.6; }catch(e){} bgmLoop.play().catch(function(){}); });
   if(/[?&#]no-cover/.test(location.href)){
     cover.style.display='none'; document.body.classList.remove('locked'); musicBtn.classList.add('show');
     var st=document.createElement('style'); st.textContent='.rv{opacity:1!important;transform:none!important}'; document.head.appendChild(st);
